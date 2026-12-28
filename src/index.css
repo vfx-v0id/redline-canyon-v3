@@ -1,0 +1,415 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Chakra Petch", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-title: "Racing Sans One", "Chakra Petch", system-ui, sans-serif;
+}
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body,
+#root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100lvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: #c98c57;
+  color: #f8f1e7;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* Safe-area aware edge padding so UI stays clear of selfie cameras / notches
+   while the 3D WebGL canvas renders full-bleed underneath them. */
+.safe-overlay-pad {
+  padding-top: max(clamp(0.65rem, 2.6dvh, 2.25rem), var(--safe-top));
+  padding-right: max(clamp(0.75rem, 2.6vw, 2.5rem), var(--safe-right));
+  padding-bottom: max(clamp(0.65rem, 2.6dvh, 2.25rem), var(--safe-bottom));
+  padding-left: max(clamp(0.75rem, 2.6vw, 2.5rem), var(--safe-left));
+}
+
+.safe-modal-pad {
+  padding-top: max(clamp(0.5rem, 2.2dvh, 1.5rem), var(--safe-top));
+  padding-right: max(clamp(0.65rem, 2.4vw, 1.5rem), var(--safe-right));
+  padding-bottom: max(clamp(0.5rem, 2.2dvh, 1.5rem), var(--safe-bottom));
+  padding-left: max(clamp(0.65rem, 2.4vw, 1.5rem), var(--safe-left));
+}
+
+.safe-hud-pad {
+  padding-top: max(clamp(0.5rem, 2dvh, 1.25rem), var(--safe-top));
+  padding-right: max(clamp(0.6rem, 2.2vw, 1.25rem), var(--safe-right));
+  padding-bottom: max(clamp(0.5rem, 2dvh, 1.25rem), var(--safe-bottom));
+  padding-left: max(clamp(0.6rem, 2.2vw, 1.25rem), var(--safe-left));
+}
+
+.safe-touch-pad {
+  padding-right: max(clamp(0.5rem, 1.8vw, 1rem), var(--safe-right));
+  padding-bottom: max(clamp(0.5rem, 1.8dvh, 0.875rem), var(--safe-bottom));
+  padding-left: max(clamp(0.5rem, 1.8vw, 1rem), var(--safe-left));
+}
+
+.safe-showroom-arrows {
+  padding-right: max(clamp(0.6rem, 2.2vw, 1.75rem), var(--safe-right));
+  padding-left: max(clamp(0.6rem, 2.2vw, 1.75rem), var(--safe-left));
+}
+
+.safe-minimap-pos {
+  top: max(clamp(0.5rem, 2dvh, 1rem), var(--safe-top));
+  left: max(clamp(0.5rem, 2vw, 1rem), var(--safe-left));
+}
+
+.safe-fps-pos-title {
+  top: max(clamp(3.75rem, 13dvh, 5.75rem), calc(var(--safe-top) + 3.25rem));
+  right: max(clamp(0.75rem, 2.6vw, 2.5rem), var(--safe-right));
+}
+
+.safe-fps-pos-gameover {
+  top: max(1rem, var(--safe-top));
+  right: max(1rem, var(--safe-right));
+}
+
+.safe-fps-pos-playing {
+  top: max(clamp(3.5rem, 12dvh, 4.5rem), calc(var(--safe-top) + 3rem));
+  right: max(clamp(0.6rem, 2vw, 1.25rem), var(--safe-right));
+}
+
+/* Fluid wordmark scales cleanly across narrow portrait phones, short landscape phones, and wide desktops */
+.title-logo-fluid {
+  font-size: clamp(1.75rem, min(7.2vw, 12.5dvh), 4.5rem);
+}
+
+.title-subtext-fluid {
+  font-size: clamp(0.68rem, min(1.8vw, 2.8dvh), 0.875rem);
+}
+
+/* Scalable mobile touch pedal button sizing so controls never overlap on compact phones */
+.touch-pedal-btn {
+  width: clamp(2.9rem, min(10.5vw, 15.5dvh), 4rem);
+  height: clamp(2.9rem, min(10.5vw, 15.5dvh), 4rem);
+}
+
+.touch-pedal-btn-tall {
+  width: clamp(2.9rem, min(10.5vw, 15.5dvh), 4rem);
+  height: clamp(3.35rem, min(12vw, 18.5dvh), 4.5rem);
+}
+
+.font-display {
+  font-family: "Chakra Petch", system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom desert-rally wordmark for Redline Canyon */
+.title-logo {
+  font-family: "Racing Sans One", "Chakra Petch", system-ui, sans-serif;
+  letter-spacing: 0.025em;
+  line-height: 0.94;
+}
+
+.title-word-redline {
+  display: inline-block;
+  padding-right: 0.06em;
+  background: linear-gradient(180deg, #fff1e6 0%, #ff8243 44%, #e03c1f 82%, #b52412 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #3f0e07) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+}
+
+.title-word-canyon {
+  display: inline-block;
+  padding-right: 0.06em;
+  background: linear-gradient(180deg, #fffaf0 0%, #fde6b0 48%, #e2a254 88%, #b8732d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #281509) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+}
+
+.title-speedline {
+  position: relative;
+  overflow: hidden;
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #e03c1f 0%, #f59e0b 52%, rgba(245, 158, 11, 0) 100%);
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+}
+
+.title-speedline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 235, 0.92), transparent);
+  transform: translateX(-140%);
+  animation: speedline-glint 4.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes speedline-glint {
+  0%, 62% {
+    transform: translateX(-140%);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(320%);
+    opacity: 0;
+  }
+}
+
+/* Modal & dropdown crisp entrance */
+@keyframes rally-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rally-modal-enter {
+  animation: rally-modal-in 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Backdrop fade */
+@keyframes rally-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.rally-backdrop-enter {
+  animation: rally-backdrop-in 180ms ease-out both;
+}
+
+/* Polished animated motorsport buttons */
+.rally-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffbe4f 0%, #f59e0b 48%, #e06214 100%);
+  color: #160d07;
+  border: 1px solid rgba(255, 244, 214, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 240, 0.58),
+    inset 0 -2px 0 rgba(120, 42, 6, 0.35),
+    0 10px 28px rgba(245, 130, 11, 0.36);
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 160ms ease;
+}
+
+.rally-btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 252, 238, 0.46) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.rally-btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 240, 0.72),
+    inset 0 -2px 0 rgba(120, 42, 6, 0.35),
+    0 16px 36px rgba(245, 130, 11, 0.48);
+}
+
+.rally-btn-primary:hover::before {
+  transform: translateX(260%) skewX(-18deg);
+}
+
+.rally-btn-primary:active {
+  transform: translateY(0) scale(0.975);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 240, 0.4),
+    0 4px 14px rgba(245, 130, 11, 0.32);
+}
+
+.rally-btn-secondary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(34, 23, 15, 0.9) 0%, rgba(16, 11, 7, 0.92) 100%);
+  border: 1px solid rgba(255, 224, 184, 0.24);
+  color: #fef3c7;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 210, 0.14),
+    0 8px 22px rgba(0, 0, 0, 0.42);
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rally-btn-secondary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 50%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 222, 168, 0.16) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.rally-btn-secondary:hover {
+  transform: translateY(-2px);
+  border-color: rgba(251, 191, 36, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 210, 0.24),
+    0 12px 28px rgba(0, 0, 0, 0.52),
+    0 0 0 1px rgba(245, 158, 11, 0.16);
+}
+
+.rally-btn-secondary:hover::before {
+  transform: translateX(280%) skewX(-18deg);
+}
+
+.rally-btn-secondary:active {
+  transform: translateY(0) scale(0.975);
+}
+
+/* Tactile sliding toggle thumb */
+.rally-toggle-track {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.rally-toggle-thumb {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Subtle interactive option row */
+.rally-option-row {
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.rally-option-row:hover {
+  background-color: rgba(251, 191, 36, 0.055);
+}
+
+/* Mode card hover lift */
+.rally-mode-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 170ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 170ms ease,
+    background-color 170ms ease,
+    box-shadow 180ms ease;
+}
+
+.rally-mode-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+
+.rally-mode-card:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Custom subtle range slider for sensitivity in pause menu */
+input[type="range"].canyon-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 226, 190, 0.22);
+  outline: none;
+}
+
+input[type="range"].canyon-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+  border: 2px solid #fff7ed;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+input[type="range"].canyon-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].canyon-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+  border: 2px solid #fff7ed;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+/* Thin warm scrollbar for modals */
+.canyon-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.canyon-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.canyon-scroll::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.24);
+  border-radius: 9999px;
+}
+
+.canyon-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(251, 191, 36, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-speedline::after,
+  .rally-modal-enter,
+  .rally-backdrop-enter {
+    animation: none !important;
+  }
+
+  .rally-btn-primary,
+  .rally-btn-primary::before,
+  .rally-btn-secondary,
+  .rally-btn-secondary::before,
+  .rally-toggle-track,
+  .rally-toggle-thumb,
+  .rally-option-row,
+  .rally-mode-card {
+    transition: none !important;
+  }
+}

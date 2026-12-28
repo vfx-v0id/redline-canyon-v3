@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b160d" />
+      <stop offset="48%" stop-color="#8b3e1f" />
+      <stop offset="100%" stop-color="#c98c57" />
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <linearGradient id="stripe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e03c1f" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#sky)" />
+  <circle cx="256" cy="215" r="98" fill="url(#sun)" />
+  <path d="M0 302 L96 226 L168 278 L256 218 L352 276 L424 222 L512 292 L512 512 L0 512 Z" fill="#5e2a16" />
+  <path d="M0 344 L140 282 L256 322 L384 272 L512 332 L512 512 L0 512 Z" fill="#3a180c" />
+  <path d="M214 512 L248 294 L264 294 L298 512 Z" fill="#1f140f" />
+  <path d="M168 512 L243 294 L249 294 L196 512 Z" fill="url(#stripe)" />
+  <path d="M344 512 L269 294 L263 294 L316 512 Z" fill="url(#stripe)" />
+  <path d="M253 472 L255 436 L257 436 L259 472 Z" fill="#fde68a" />
+  <path d="M254 410 L255 380 L257 380 L258 410 Z" fill="#fde68a" />
+  <path d="M255 358 L255.6 334 L256.4 334 L257 358 Z" fill="#fde68a" />
+  <path d="M112 132 L400 132 L388 150 L100 150 Z" fill="#e03c1f" opacity="0.92" />
+  <path d="M148 162 L364 162 L356 174 L140 174 Z" fill="#fbbf24" opacity="0.95" />
+</svg>
