@@ -1,0 +1,130 @@
+name: Build Windows EXE & Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  APP_NAME: "Redline Canyon"
+  APP_ID: "com.redlinecanyon.game"
+  ICON_BG: "#1a110b"
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --legacy-peer-deps
+      - run: npm install --save-dev --legacy-peer-deps electron electron-builder sharp
+      - run: npm run build
+      - name: Prepare Icon, Electron Files, Self-Signed Cert & Build EXE
+        shell: pwsh
+        run: |
+          if (!(Test-Path "assets/icon.png")) { New-Item -ItemType Directory -Force -Path "assets" | Out-Null }
+          node -e "require('sharp')('assets/icon.png').resize(512, 512).png().toFile('assets/icon-valid.png')"
+
+          if (!(Test-Path "electron-main.cjs")) {
+            @'
+            const { app, BrowserWindow } = require('electron');
+            const path = require('path');
+            function createWindow() {
+              const win = new BrowserWindow({
+                width: 1440,
+                height: 900,
+                icon: path.join(__dirname, 'assets/icon-valid.png'),
+                autoHideMenuBar: true,
+                webPreferences: { contextIsolation: true, webSecurity: false }
+              });
+              win.loadFile(path.join(__dirname, 'dist/index.html'));
+            }
+            app.whenReady().then(createWindow);
+            app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+            '@ | Out-File -Encoding utf8 electron-main.cjs
+          }
+
+          @"
+          {
+            "appId": "$env:APP_ID",
+            "productName": "$env:APP_NAME",
+            "directories": {
+              "output": "release-win"
+            },
+            "files": [
+              "dist/**/*",
+              "electron-main.cjs",
+              "electron-preload.cjs",
+              "assets/**/*"
+            ],
+            "extraMetadata": {
+              "main": "electron-main.cjs"
+            },
+            "win": {
+              "target": "portable",
+              "icon": "assets/icon-valid.png",
+              "artifactName": "$env:APP_NAME.exe"
+            }
+          }
+          "@ | Out-File -Encoding utf8 electron-builder.json
+
+          $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=$env:APP_NAME" -KeyUsage DigitalSignature -FriendlyName "$env:APP_NAME" -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+          $certPass = ConvertTo-SecureString -String "redline123" -Force -AsPlainText
+          Export-PfxCertificate -Cert $cert -FilePath "win-cert.pfx" -Password $certPass
+          $env:CSC_LINK = "$PWD\win-cert.pfx"
+          $env:CSC_KEY_PASSWORD = "redline123"
+          npx electron-builder --config electron-builder.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-EXE
+          path: "release-win/*.exe"
+
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - run: npm install --legacy-peer-deps
+      - run: npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/assets@3 sharp
+      - run: npm run build
+      - name: Initialize Android & Generate Launcher Icons
+        run: |
+          node -e "require('sharp')('assets/icon.png').resize(1024, 1024).png().toFile('assets/icon-real.png')"
+          mv assets/icon-real.png assets/icon.png
+          rm -f capacitor.config.ts
+          cat << EOF > capacitor.config.json
+          {
+            "appId": "$APP_ID",
+            "appName": "$APP_NAME",
+            "webDir": "dist",
+            "android": {
+              "allowMixedContent": true
+            }
+          }
+          EOF
+          npx cap add android
+          npx @capacitor/assets generate --iconBackgroundColor "$ICON_BG"
+          npx cap sync android
+      - name: Generate Keystore & Build Signed Release APK
+        run: |
+          cd android
+          keytool -genkey -v -keystore app/release.keystore -alias appkey -keyalg RSA -keysize 2048 -validity 10000 -storepass redline123 -keypass redline123 -dname "CN=$APP_NAME, OU=Dev, O=Studio, L=Kolkata, S=WB, C=IN"
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=$PWD/app/release.keystore \
+            -Pandroid.injected.signing.store.password="redline123" \
+            -Pandroid.injected.signing.key.alias="appkey" \
+            -Pandroid.injected.signing.key.password="redline123"
+          mkdir -p ../release-apk
+          cp app/build/outputs/apk/release/*.apk "../release-apk/$APP_NAME.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-APK
+          path: "release-apk/*.apk"
