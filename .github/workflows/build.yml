@@ -24,7 +24,29 @@ jobs:
         shell: pwsh
         run: |
           node -e "require('sharp')('assets/icon.png').resize(512, 512).png().toFile('assets/icon-valid.png')"
-          node -e "const fs=require('fs'); if(!fs.existsSync('electron-main.cjs')) fs.writeFileSync('electron-main.cjs', 'const{app,BrowserWindow}=require(\"electron\"),path=require(\"path\");app.whenReady().then(()=>{const w=new BrowserWindow({width:1440,height:900,icon:path.join(__dirname,\"assets/icon-valid.png\"),autoHideMenuBar:true,webPreferences:{contextIsolation:true,webSecurity:false}});w.loadFile(path.join(__dirname,\"dist/index.html\"))});app.on(\"window-all-closed\",()=>{if(process.platform!==\"darwin\")app.quit()});'); fs.writeFileSync('electron-builder.json', JSON.stringify({appId:process.env.APP_ID,productName:process.env.APP_NAME,directories:{output:'release-win'},files:['dist/**/*','electron-main.cjs','electron-preload.*','assets/**/*'],extraMetadata:{main:'electron-main.cjs'},win:{target:'portable',icon:'assets/icon-valid.png',artifactName:process.env.APP_NAME+'.exe'}},null,2));"
+
+          if (!(Test-Path "electron-main.cjs")) {
+            $mainLines = @(
+              "const { app, BrowserWindow } = require('electron');",
+              "const path = require('path');",
+              "app.whenReady().then(() => {",
+              "  const w = new BrowserWindow({ width: 1440, height: 900, icon: path.join(__dirname, 'assets/icon-valid.png'), autoHideMenuBar: true, webPreferences: { contextIsolation: true, webSecurity: false } });",
+              "  w.loadFile(path.join(__dirname, 'dist/index.html'));",
+              "});",
+              "app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });"
+            )
+            $mainLines -join "`n" | Set-Content -Encoding utf8 electron-main.cjs
+          }
+
+          $cfg = @{
+            appId = $env:APP_ID
+            productName = $env:APP_NAME
+            directories = @{ output = "release-win" }
+            files = @("dist/**/*", "electron-main.cjs", "electron-preload.*", "assets/**/*")
+            extraMetadata = @{ main = "electron-main.cjs" }
+            win = @{ target = "portable"; icon = "assets/icon-valid.png"; artifactName = "$($env:APP_NAME).exe" }
+          }
+          $cfg | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 electron-builder.json
 
           $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=$env:APP_NAME" -KeyUsage DigitalSignature -FriendlyName "$env:APP_NAME" -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
           $certPass = ConvertTo-SecureString -String "redline123" -Force -AsPlainText
